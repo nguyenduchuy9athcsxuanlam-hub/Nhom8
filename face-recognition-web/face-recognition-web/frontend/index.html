@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>Gatekeeper — Face Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Facecheck home">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-name">FACE<span>CHECK</span><small>AI SECURITY SYSTEM</small></span>
+    </a>
+
+    <div class="side-label">HỆ THỐNG</div>
+    <nav class="side-nav" aria-label="Điều hướng chính">
+      <button class="tab active" data-tab="live"><span class="nav-icon">◉</span><span>Điểm danh</span><span class="nav-arrow">›</span></button>
+      <button class="tab" data-tab="register"><span class="nav-icon">＋</span><span>Đăng ký khuôn mặt</span></button>
+      <button class="tab" data-tab="people"><span class="nav-icon">▤</span><span>Quản lý người dùng</span></button>
+      <button class="tab" data-tab="log"><span class="nav-icon">◷</span><span>Lịch sử truy cập</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="side-label">TRẠNG THÁI HỆ THỐNG</div>
+      <div class="system-card">
+        <span class="system-dot"></span>
+        <span><strong id="systemTitle">Đang kiểm tra</strong><small id="systemDetail">Đang kết nối máy chủ</small></span>
+        <span id="systemCheck" class="system-check">…</span>
+      </div>
+      <div class="profile">
+        <div class="avatar">AD</div>
+        <div><strong>Quản trị viên</strong><small>Admin console</small></div>
+        <span class="profile-menu">···</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>GATEKEEPER</span><i>/</i><strong id="pageName">ĐIỂM DANH</strong></div>
+      <div class="topbar-right">
+        <span class="server-status"><span class="system-dot"></span> <span id="serverStatusText">SYSTEM CHECK</span></span>
+        <span class="topbar-divider"></span>
+        <span class="topbar-time" id="clock">--:--:--</span>
+        <div class="top-avatar">AD</div>
+      </div>
+    </header>
+
+    <main>
+      <section id="live" class="panel active">
+        <div class="page-intro">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> LIVE MONITORING</div>
+            <h1>Điểm danh <span>bằng khuôn mặt</span></h1>
+            <p>Hệ thống xác thực AI theo thời gian thực</p>
+          </div>
+          <div class="security-pill"><span class="shield-icon">◎</span><span><strong>RECOGNITION MODE</strong><small>ArcFace · YOLOv8</small></span></div>
+        </div>
+
+        <div class="monitor-grid">
+          <div class="camera-column">
+            <div class="camera-frame">
+              <video id="liveVideo" playsinline muted></video>
+              <canvas id="overlay"></canvas>
+              <div class="camera-topline">
+                <span class="camera-tag" id="cameraTag"><span class="live-dot"></span> CAMERA 01 <i>·</i> <span id="cameraStatus">READY</span></span>
+                <span class="camera-actions"><span class="camera-resolution">HD <span>1280 × 720</span></span><button id="btnLive" class="button button-cyan camera-toggle">BẬT CAMERA</button></span>
+              </div>
+              <div id="liveHint" class="camera-idle">
+                <div class="idle-rings"><span class="idle-face">⌖</span></div>
+                <strong>Camera đang chờ</strong>
+                <span>Kết nối camera để bắt đầu xác thực</span>
+                <span class="idle-instruction">Dùng nút phía trên để mở camera</span>
+              </div>
+              <div class="camera-corners"><i></i><i></i><i></i><i></i></div>
+              <div class="camera-footer"><span><span class="system-dot"></span> CAMERA STREAM · PROCESSING</span><span>FACE RECOGNITION v2.0</span></div>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-card"><span class="metric-icon cyan">◉</span><span class="metric-copy"><small>KHUNG HÌNH / GIÂY</small><strong><b id="fps">–</b><em>FPS</em></strong></span><span class="metric-spark cyan-spark">▂▅▃▆▄▇</span></div>
+              <div class="metric-card"><span class="metric-icon violet">⌁</span><span class="metric-copy"><small>ĐỘ TRỄ XỬ LÝ</small><strong><b id="lat">–</b><em>MS</em></strong></span><span class="metric-spark violet-spark">▃▆▄▇▅▃</span></div>
+              <div class="metric-card"><span class="metric-icon green">◎</span><span class="metric-copy"><small>KHUÔN MẶT TRONG KHUNG</small><strong><b id="nfaces">0</b><em>NGƯỜI</em></strong></span><span class="metric-spark green-spark">▂▄▃▅▃▆</span></div>
+            </div>
+
+            <div class="threshold-card">
+              <div><span class="threshold-icon">⌗</span><span><strong>Độ nhạy nhận diện</strong><small>Ngưỡng tương đồng ArcFace</small></span></div>
+              <label class="threshold-control"><span>LINH HOẠT</span><input type="range" id="thr" min="0.2" max="0.8" step="0.01" value="0.45"><span>NGHIÊM NGẶT</span></label>
+              <strong class="threshold-value" id="thrVal">0.45</strong>
+            </div>
+          </div>
+
+          <aside class="activity-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">REAL-TIME</div><h2>Hoạt động trực tiếp</h2></div>
+              <span class="pulse-status"><span class="live-dot"></span> LIVE</span>
+            </div>
+            <div class="activity-summary"><span class="summary-icon">⌖</span><span><strong id="activityTitle">Đang chờ camera</strong><small id="activitySubtitle">Chưa có lượt xác thực nào</small></span></div>
+            <div class="activity-list-wrap">
+              <div class="list-caption"><span>KẾT QUẢ NHẬN DIỆN</span><span id="activityCount">00</span></div>
+              <ul id="seen" class="list"><li class="empty-activity"><span class="empty-icon">⌁</span><span>Chưa có hoạt động</span><small>Kết quả sẽ xuất hiện tại đây</small></li></ul>
+            </div>
+            <div class="access-counters">
+              <div class="access-counter granted"><span><i>✓</i> ĐÃ NHẬN DIỆN</span><strong id="grantedCount">0</strong><small>Trong khung hình hiện tại</small></div>
+              <div class="access-counter denied"><span><i>×</i> CHƯA NHẬN DIỆN</span><strong id="deniedCount">0</strong><small>Trong khung hình hiện tại</small></div>
+            </div>
+            <div class="activity-foot"><span class="system-dot"></span> Đang xử lý trong phiên này</div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="register" class="panel">
+        <div class="page-intro">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> BIOMETRIC ENROLLMENT</div><h1>Đăng ký <span>khuôn mặt</span></h1><p>Thêm hồ sơ sinh trắc học mới vào hệ thống</p></div>
+          <div class="security-pill"><span class="shield-icon">◎</span><span><strong>BIOMETRIC TEMPLATE</strong><small>Embedding 512 chiều</small></span></div>
+        </div>
+        <div class="register-layout">
+          <div class="register-camera">
+            <div class="section-topline"><span>01 <i>/</i> THU THẬP SINH TRẮC HỌC</span><span class="camera-tag"><span class="live-dot"></span> CAMERA</span></div>
+            <div class="stage small">
+              <video id="regVideo" playsinline muted></video>
+              <div id="regHint" class="camera-idle register-idle"><div class="idle-rings"><span class="idle-face">⌖</span></div><strong>Khung hình đăng ký</strong><span>Bật camera hoặc tải ảnh chân dung</span></div>
+              <div class="camera-corners"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="register-actions"><button id="btnRegCam" class="button button-quiet"><span>◉</span> BẬT CAMERA</button><button id="btnShot" class="button button-cyan" disabled>CHỤP ẢNH <span class="shot-counter"><span id="shotCount">0</span>/8</span></button></div>
+            <div id="thumbs" class="thumbs"></div>
+            <p class="helper-copy">Chụp từ 5–8 ảnh ở các góc mặt và điều kiện ánh sáng khác nhau để tăng độ chính xác.</p>
+          </div>
+          <aside class="registration-card">
+            <div class="section-topline"><span>02 <i>/</i> THÔNG TIN HỒ SƠ</span><span class="required-label">BẮT BUỘC</span></div>
+            <h2>Thông tin người dùng</h2>
+            <p class="form-intro">Ảnh chỉ được xử lý trong bộ nhớ; vector khuôn mặt được lưu trong SQLite, chưa mã hóa.</p>
+            <label class="field-label">HỌ VÀ TÊN <span>*</span><input id="regName" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name"></label>
+            <label class="field-label">MÃ ĐỊNH DANH <small>KHÔNG BẮT BUỘC</small><input id="regCode" placeholder="MSSV / mã nhân viên"></label>
+            <label class="field-label">TẢI ẢNH CHÂN DUNG <small>TÙY CHỌN</small><span class="upload-field"><span class="upload-icon">↑</span><span><strong>Chọn ảnh từ thiết bị</strong><small>PNG, JPG hoặc WEBP</small></span><input id="regFiles" type="file" accept="image/*" multiple></span></label>
+            <label class="consent"><input type="checkbox" id="consent"><span class="custom-check"></span><span>Tôi xác nhận người này đã đồng ý cho thu thập và lưu trữ dữ liệu khuôn mặt.</span></label>
+            <button id="btnSave" class="button button-cyan button-full">LƯU HỒ SƠ SINH TRẮC HỌC <span>→</span></button>
+            <p id="regMsg" class="msg"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="people" class="panel">
+        <div class="page-intro">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> IDENTITY DATABASE</div><h1>Quản lý <span>người dùng</span></h1><p>Danh sách hồ sơ sinh trắc học đã đăng ký</p></div>
+          <div class="list-toolbar"><span class="database-status"><span class="system-dot"></span> SQLITE DATABASE</span><button class="button button-quiet" data-tab="register">＋ THÊM HỒ SƠ</button></div>
+        </div>
+        <div class="people-summary"><div class="summary-tile"><small>TỔNG HỒ SƠ</small><strong id="peopleTotal">—</strong></div><div class="summary-tile"><small>TRẠNG THÁI</small><strong class="text-green">ĐANG HOẠT ĐỘNG</strong></div><div class="summary-tile"><small>DỮ LIỆU MẪU</small><strong>EMBEDDING 512D</strong></div></div>
+        <div class="data-panel"><div class="data-panel-heading"><div><div class="eyebrow">AUTHORIZED IDENTITIES</div><h2>Hồ sơ đã đăng ký</h2></div><span class="database-status"><span class="system-dot"></span> ĐỌC TỪ SQLITE</span></div><div id="peopleGrid" class="people-table"></div></div>
+      </section>
+
+      <section id="log" class="panel">
+        <div class="page-intro">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> ACCESS AUDIT TRAIL</div><h1>Lịch sử <span>điểm danh</span></h1><p>Nhật ký xác thực khuôn mặt gần đây</p></div>
+          <span class="database-status"><span class="system-dot"></span> AUTO-REFRESH 5S</span>
+        </div>
+        <div class="data-panel"><div class="data-panel-heading"><div><div class="eyebrow">RECENT EVENTS</div><h2>Nhật ký truy cập</h2></div><span class="log-limit">Tối đa 200 sự kiện mới nhất</span></div><div class="table-scroll"><table><thead><tr><th>THỜI GIAN</th><th>NGƯỜI DÙNG</th><th>MÃ ĐỊNH DANH</th><th>ĐỘ TƯƠNG ĐỒNG</th><th>TRẠNG THÁI</th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+      </section>
+    </main>
+    <footer class="workspace-footer"><span>GATEKEEPER <i>·</i> FACE RECOGNITION SYSTEM</span><span>LOCAL SESSION · HTTPS KHI TRIỂN KHAI</span></footer>
+  </div>
+</div>
+<script src="app.js?v=4"></script>
+</body>
+</html>
